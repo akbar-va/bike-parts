@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit Part" if is_edit else "Add Part" }} - Bike Parts Inventory{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>{{ "Edit Bike Part" if is_edit else "Add New Bike Part" }}</h1>
+  <form method="post">
+    <div class="form-group">
+      <label for="name">Part Name</label>
+      <input id="name" name="name" type="text" required value="{{ part.name or '' }}" />
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if part.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="brand">Brand</label>
+        <input id="brand" name="brand" type="text" required value="{{ part.brand or '' }}" />
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="sku">SKU</label>
+        <input id="sku" name="sku" type="text" required value="{{ part.sku or '' }}" />
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price ($)</label>
+        <input
+          id="price"
+          name="price"
+          type="number"
+          step="0.01"
+          min="0"
+          required
+          value="{{ part.price if part.price is defined else '' }}"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="stock">Stock Quantity</label>
+        <input
+          id="stock"
+          name="stock"
+          type="number"
+          min="0"
+          required
+          value="{{ part.stock if part.stock is defined else 0 }}"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3">{{ part.description or '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ "Save Changes" if is_edit else "Create Part" }}</button>
+      <a href="{{ url_for('part_detail', part_id=part.id) if is_edit else url_for('index') }}" class="btn">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

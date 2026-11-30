@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Catalog - Bike Parts Inventory{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Part Types</div>
+    <div class="stat-value">{{ stats.total_parts }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Units</div>
+    <div class="stat-value">{{ stats.total_units }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Inventory Value</div>
+    <div class="stat-value">${{ "%.2f"|format(stats.inventory_value) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Low / Out of Stock</div>
+    <div class="stat-value">{{ stats.low_stock_count }}</div>
+  </div>
+</section>
+
+<form method="get" action="{{ url_for('index') }}" class="filter-bar">
+  <input
+    type="search"
+    name="q"
+    value="{{ search }}"
+    placeholder="Search by part name, brand, SKU..."
+  />
+  <select name="category">
+    <option value="">All Categories</option>
+    {% for cat in categories %}
+      <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+  <select name="stock">
+    <option value="">All Stock Levels</option>
+    <option value="low" {% if stock_filter == "low" %}selected{% endif %}>Low Stock (&le; 5)</option>
+    <option value="out" {% if stock_filter == "out" %}selected{% endif %}>Out of Stock</option>
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  {% if search or selected_category or stock_filter %}
+    <a href="{{ url_for('index') }}" class="btn">Reset</a>
+  {% endif %}
+</form>
+
+<section class="table-wrap">
+  {% if parts %}
+    <table>
+      <thead>
+        <tr>
+          <th>Part</th>
+          <th>Category</th>
+          <th>Brand</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for part in parts %}
+          <tr>
+            <td>
+              <a href="{{ url_for('part_detail', part_id=part.id) }}" class="part-link">{{ part.name }}</a>
+              <div class="sku">{{ part.sku }}</div>
+            </td>
+            <td><span class="badge">{{ part.category }}</span></td>
+            <td>{{ part.brand }}</td>
+            <td>${{ "%.2f"|format(part.price) }}</td>
+            <td>
+              <div class="stock-controls">
+                <form method="post" action="{{ url_for('adjust_stock', part_id=part.id) }}" class="inline-form">
+                  <input type="hidden" name="delta" value="-1" />
+                  <button type="submit" class="btn btn-sm" title="Decrease stock">-</button>
+                </form>
+                {% if part.stock == 0 %}
+                  <span class="badge badge-out">0 (Out)</span>
+                {% elif part.stock <= 5 %}
+                  <span class="badge badge-low">{{ part.stock }} (Low)</span>
+                {% else %}
+                  <span>{{ part.stock }}</span>
+                {% endif %}
+                <form method="post" action="{{ url_for('adjust_stock', part_id=part.id) }}" class="inline-form">
+                  <input type="hidden" name="delta" value="1" />
+                  <button type="submit" class="btn btn-sm" title="Increase stock">+</button>
+                </form>
+              </div>
+            </td>
+            <td>
+              <div class="actions-cell">
+                <a href="{{ url_for('edit_part', part_id=part.id) }}" class="btn btn-sm">Edit</a>
+                <form
+                  method="post"
+                  action="{{ url_for('delete_part', part_id=part.id) }}"
+                  class="inline-form"
+                  onsubmit="return confirm('Delete {{ part.name }}?');"
+                >
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state">
+      <p>No bike parts matched your filter.</p>
+      <a href="{{ url_for('create_part') }}" class="btn btn-primary">Add a Bike Part</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
